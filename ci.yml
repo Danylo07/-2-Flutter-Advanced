@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # У репозиторії лише код; платформні папки генеруємо на льоту.
+      - name: Generate platform folders
+        run: |
+          flutter create . --platforms=android --project-name flutter_advanced_mc2
+          git checkout -- lib test
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
